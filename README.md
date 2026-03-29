@@ -80,39 +80,35 @@ CPU : Intel(R) Core(TM) i7-10750H CPU @2.60GHz 2.59 GHz
 GPU : NVIDIA GeForce GTX 1660Ti 6GB
 ```
 
-### 1. Create virtual environment
+### 1. Install uv
 
-create a virtual environment equipped with python version 3.9, then activate environment. 
-
-```shell
-conda create -n yoloshow python=3.9
-conda activate yoloshow
-```
-
-### 2. Install Pytorch frame 
+Install `uv` first if it is not already available on your machine.
 
 ```shell
-Windows: pip3 install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
-Linux: pip3 install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
-Change other pytorch version in  [![Pytorch](https://img.shields.io/badge/PYtorch-test?style=flat&logo=pytorch&logoColor=white&color=orange)](https://pytorch.org/)
+Other install methods: https://docs.astral.sh/uv/getting-started/installation/
 
-### 3. Install dependency package
+### 2. Sync the project environment
 
-Switch the path to the location of the program
+Switch to the project directory and let `uv` create `.venv` and install dependencies from `pyproject.toml`.
 
 ```shell
 cd {the location of the program}
+uv sync
 ```
 
-Install dependency package of program 
+This project defaults `torch` / `torchvision` / `torchaudio` to the CUDA 11.8 PyTorch index in `pyproject.toml`. If you need CPU-only or another CUDA build, adjust `[tool.uv.sources]` before running `uv sync`.
+
+If you want to use the Tsinghua mirror for normal PyPI packages, you can run:
 
 ```shell
-pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+$env:UV_INDEX_URL="https://pypi.tuna.tsinghua.edu.cn/simple"
+uv sync
 ```
 
-### 4. Add Font
+### 3. Add Font
 
 #### Windows User
 
@@ -130,12 +126,17 @@ sudo fc-cache -fv
 
 The MacBook is so expensive that I cannot afford it, please install `.ttf` by yourself. 😂
 
-### 5. Run Program
+### 4. Run Program
 
 ```shell
-python main.py
+uv run yoloshow
 ```
 
+You can also keep the original entrypoint style:
+
+```shell
+uv run python main.py
+```
 ## Frames
 
 [![Python](https://img.shields.io/badge/python-3776ab?style=for-the-badge&logo=python&logoColor=ffd343)](https://www.python.org/)[![Pytorch](https://img.shields.io/badge/PYtorch-test?style=for-the-badge&logo=pytorch&logoColor=white&color=orange)](https://pytorch.org/)[![Static Badge](https://img.shields.io/badge/Pyside6-test?style=for-the-badge&logo=qt&logoColor=white)](https://doc.qt.io/qtforpython-6/PySide6/QtWidgets/index.html)
@@ -149,3 +150,4 @@ python main.py
 ### YOLO Graphical User Interface
 
 [YOLOSIDE](https://github.com/Jai-wei/YOLOv8-PySide6-GUI)	[PyQt-Fluent-Widgets](https://github.com/zhiyiYo/PyQt-Fluent-Widgets)
+

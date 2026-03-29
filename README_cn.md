@@ -80,43 +80,39 @@ CPU : Intel(R) Core(TM) i7-10750H CPU @2.60GHz 2.59 GHz
 GPU : NVIDIA GeForce GTX 1660Ti 6GB
 ```
 
-### 1. 创建虚拟环境
+### 1. 安装 uv
 
-创建内置Python 3.9的conda虚拟环境, 然后激活该环境.
-
-```shell
-conda create -n yoloshow python=3.9
-conda activate yoloshow
-```
-
-### 2. 安装Pytorch框架
+如果本机还没有 `uv`，先完成安装。
 
 ```shell
-Windows: pip3 install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
-Linux: pip3 install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
-安装其他版本的 Pytorch :   [![Pytorch](https://img.shields.io/badge/PYtorch-test?style=flat&logo=pytorch&logoColor=white&color=orange)](https://pytorch.org/)
+其他安装方式： https://docs.astral.sh/uv/getting-started/installation/
 
-### 3. 安装依赖包
+### 2. 同步项目环境
 
-切换到YOLOSHOW程序所在的路径
+切换到 YOLOSHOW 所在目录，使用 `uv` 自动创建 `.venv` 并根据 `pyproject.toml` 安装依赖。
 
 ```shell
 cd {YOLOSHOW程序所在的路径}
+uv sync
 ```
 
-安装程序所需要的依赖包
+当前项目默认通过 `pyproject.toml` 中的配置，将 `torch` / `torchvision` / `torchaudio` 指向 CUDA 11.8 的 PyTorch 源。如果你需要 CPU 版或其他 CUDA 版本，请先调整 `[tool.uv.sources]` 再执行 `uv sync`。
+
+如果你希望普通 PyPI 依赖走清华镜像，可以这样执行：
 
 ```shell
-pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+$env:UV_INDEX_URL="https://pypi.tuna.tsinghua.edu.cn/simple"
+uv sync
 ```
 
-### 4. 添加字体
+### 3. 添加字体
 
 #### Windows 用户
 
-把所有的`fonts` 文件夹中的字体文件 `*.ttf` 复制到 `C:\Windows\Fonts`
+把所有的 `fonts` 文件夹中的字体文件 `*.ttf` 复制到 `C:\Windows\Fonts`
 
 #### Linux 用户
 
@@ -130,12 +126,17 @@ sudo fc-cache -fv
 
 MacBook实在太贵了，我买不起。你们自己想办法安装吧~😂
 
-### 5. 运行程序
+### 4. 运行程序
 
-```shell 
-python main.py
+```shell
+uv run yoloshow
 ```
 
+如果你仍然想保留原始入口方式，也可以运行：
+
+```shell
+uv run python main.py
+```
 ## 使用框架
 
 [![Python](https://img.shields.io/badge/python-3776ab?style=for-the-badge&logo=python&logoColor=ffd343)](https://www.python.org/)[![Pytorch](https://img.shields.io/badge/PYtorch-test?style=for-the-badge&logo=pytorch&logoColor=white&color=orange)](https://pytorch.org/)[![Static Badge](https://img.shields.io/badge/Pyside6-test?style=for-the-badge&logo=qt&logoColor=white)](https://doc.qt.io/qtforpython-6/PySide6/QtWidgets/index.html)

@@ -1,0 +1,63 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yoloshow"
+version = "0.1.0"
+description = "YOLOSHOW GUI based on PySide6 with YOLOv5/7/8/9/10/11, RT-DETR, SAM, MobileSAM, and FastSAM support."
+readme = "README.md"
+requires-python = ">=3.9,<3.13"
+dependencies = [
+    "albumentations>=1.0.3",
+    "colorlog",
+    "ipython",
+    "matplotlib",
+    "numpy",
+    "onnx",
+    "opencv-python",
+    "pandas",
+    "pillow",
+    "protobuf",
+    "psutil",
+    "pycocotools",
+    "PySide6",
+    "PySide6-Fluent-Widgets[full]",
+    "PyYAML",
+    "requests",
+    "scipy",
+    "seaborn",
+    "setuptools<81",
+    "tensorboard",
+    "thop",
+    "torch",
+    "torchaudio",
+    "torchvision",
+    "tqdm",
+    "ultralytics==8.3.0",
+]
+
+[project.scripts]
+yoloshow = "main:main"
+
+[tool.setuptools]
+py-modules = ["main"]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["models*", "ui*", "utils*", "yolocode*", "yoloshow*"]
+
+[tool.uv]
+package = true
+
+[[tool.uv.index]]
+name = "pytorch-cu118"
+url = "https://download.pytorch.org/whl/cu118"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu118" }
+torchaudio = { index = "pytorch-cu118" }
+torchvision = { index = "pytorch-cu118" }
+
+

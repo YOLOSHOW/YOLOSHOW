@@ -113,6 +113,7 @@ celerybeat.pid
 # Environments
 .env
 .venv
+.venv/
 .idea
 env/
 venv/
@@ -171,3 +172,4 @@ pnnx*
 
 # calibration image
 calibration_*.npy
+

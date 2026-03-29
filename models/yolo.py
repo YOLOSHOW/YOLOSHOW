@@ -415,8 +415,13 @@ if "yolov5" in yolo_name:
         no = na * (nc + 5)  # number of outputs = anchors * (classes + 5)
 
         layers, save, c2 = [], [], ch[-1]  # layers, savelist, ch out
+        yolov5_module_map = {
+            "Detect": Detect_YOLOV5,
+            "Segment": Segment_YOLOV5,
+        }
         for i, (f, n, m, args) in enumerate(d["backbone"] + d["head"]):  # from, number, module, args
-            m = eval(m) if isinstance(m, str) else m  # eval strings
+            if isinstance(m, str):
+                m = yolov5_module_map.get(m, eval(m))
             for j, a in enumerate(args):
                 with contextlib.suppress(NameError):
                     args[j] = eval(a) if isinstance(a, str) else a  # eval strings
@@ -455,11 +460,11 @@ if "yolov5" in yolo_name:
             elif m is Concat:
                 c2 = sum(ch[x] for x in f)
             # TODO: channel, gw, gd
-            elif m in {Detect, Segment}:
+            elif m in {Detect_YOLOV5, Segment_YOLOV5}:
                 args.append([ch[x] for x in f])
                 if isinstance(args[1], int):  # number of anchors
                     args[1] = [list(range(args[1] * 2))] * len(f)
-                if m is Segment:
+                if m is Segment_YOLOV5:
                     args[3] = make_divisible(args[3] * gw, ch_mul)
             elif m is Contract:
                 c2 = ch[f] * args[0] ** 2
