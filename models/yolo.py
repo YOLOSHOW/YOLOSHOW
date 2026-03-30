@@ -366,7 +366,7 @@ if "yolov5" in yolo_name:
                 )  # cls
                 mi.bias = torch.nn.Parameter(b.view(-1), requires_grad=True)
     Model_YOLOV5 = DetectionModel  # retain YOLOv5 'Model' class for backwards compatibility
-    # Model = DetectionModel  # retain YOLOv5 'Model' class for backwards compatibility
+    Model = DetectionModel  # retain YOLOv5 'Model' class for backwards compatibility
     class SegmentationModel(DetectionModel):
         # YOLOv5 segmentation model
         def __init__(self, cfg="yolov5s-seg.yaml", ch=3, nc=None, anchors=None):
@@ -1861,6 +1861,28 @@ if "yolov9" in yolo_name:
             self.dfl = DFL(self.reg_max) if self.reg_max > 1 else nn.Identity()
 
         def forward(self, x):
+            # Compatibility path for legacy YOLOv5 Detect heads loaded from older checkpoints.
+            # Those checkpoints were serialized as models.yolo.Detect and can be rebound to this
+            # class when this module also defines newer Detect variants later on.
+            if hasattr(self, "m") and hasattr(self, "na") and not hasattr(self, "cv2"):
+                z = []  # inference output
+                for i in range(self.nl):
+                    x[i] = self.m[i](x[i])  # conv
+                    bs, _, ny, nx = x[i].shape
+                    x[i] = x[i].view(bs, self.na, self.no, ny, nx).permute(0, 1, 3, 4, 2).contiguous()
+
+                    if not self.training:
+                        if self.dynamic or self.grid[i].shape[2:4] != x[i].shape[2:4]:
+                            self.grid[i], self.anchor_grid[i] = self._make_grid(nx, ny, i)
+
+                        xy, wh, conf = x[i].sigmoid().split((2, 2, self.nc + 1), 4)
+                        xy = (xy * 2 + self.grid[i]) * self.stride[i]
+                        wh = (wh * 2) ** 2 * self.anchor_grid[i]
+                        y = torch.cat((xy, wh, conf), 4)
+                        z.append(y.view(bs, self.na * nx * ny, self.no))
+
+                return x if self.training else (torch.cat(z, 1),) if self.export else (torch.cat(z, 1), x)
+
             shape = x[0].shape  # BCHW
             for i in range(self.nl):
                 x[i] = torch.cat((self.cv2[i](x[i]), self.cv3[i](x[i])), 1)
@@ -1874,6 +1896,18 @@ if "yolov9" in yolo_name:
             dbox = dist2bbox(self.dfl(box), self.anchors.unsqueeze(0), xywh=True, dim=1) * self.strides
             y = torch.cat((dbox, cls.sigmoid()), 1)
             return y if self.export else (y, x)
+
+        def _make_grid(self, nx=20, ny=20, i=0, torch_1_10=check_version(torch.__version__, "1.10.0")):
+            if hasattr(self, "na"):
+                d = self.anchors[i].device
+                t = self.anchors[i].dtype
+                shape = 1, self.na, ny, nx, 2
+                y, x = torch.arange(ny, device=d, dtype=t), torch.arange(nx, device=d, dtype=t)
+                yv, xv = torch.meshgrid(y, x, indexing="ij") if torch_1_10 else torch.meshgrid(y, x)
+                grid = torch.stack((xv, yv), 2).expand(shape) - 0.5
+                anchor_grid = (self.anchors[i] * self.stride[i]).view((1, self.na, 1, 1, 2)).expand(shape)
+                return grid, anchor_grid
+            raise AttributeError("Detect head does not define legacy anchor-based grid parameters.")
 
         def bias_init(self):
             # Initialize Detect() biases, WARNING: requires stride availability
